@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-221138-8E02-MerhavMemoryAndWorstCaseEngineRedundancy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Fix a finite alphabet $\\mathcal X$ with at least two symbols and positive integers $p,q$. Put $m=qp$ and $A=|\\mathcal X|^p$. For a deterministic word $x^N\\in\\mathcal X^N$ of positive length divisible by $m$, let $\\widehat H_p(x^N)$ be the entropy of the empirical distribution of its consecutive, nonoverlapping $p$-blocks, starting at the first symbol. For a fixed engine $E$ let $\\langle W_N(x^N)\\rangle_E$ be the mean total extracted work over its thermal randomness. The dimensionless shortfall per symbol is\n$$\n\\Delta_{E,N}(x^N)=\\ln|\\mathcal X|-\\frac{\\widehat H_p(x^N)}p-\\frac{\\langle W_N(x^N)\\rangle_E}{NkT}.\n$$\nFor a single segment $b\\in\\mathcal X^m$, write $t(b)$ for the empirical distribution of its $q$ aligned $p$-blocks. The memoryless benchmark in Theorem 5 is\n$$\nR_{p,q}=\\frac{\\ln S_q(A)}m,\\qquad\nS_q(A)=\\sum_{b\\in\\mathcal X^m}\\exp\\{-qH(t(b))\\}.\n$$\nCan a single autonomous engine $E\\in\\mathcal E(m,s)$ for some positive integer $s$, chosen in advance, beat this benchmark by a positive margin $\\varepsilon$ uniformly over all positive aligned lengths and all inputs? In symbols, is there such an $E$ and $\\varepsilon>0$ with\n$$\n\\Delta_{E,N}(x^N)\\le R_{p,q}-\\varepsilon\n\\qquad\\text{for every }N\\in m\\mathbb N_{>0}\\text{ and }x^N\\in\\mathcal X^N?\n$$\nMerhav suggests a sequential universal code across segments as a possible route, aiming for worst-case total regret $N\\Delta_{E,N}(x^N)$ at most logarithmic in $N$. In the fixed finite-time model, the strict work-rate bound in the Trureturing formalization forces at least linear growth of this regret on constant tapes for each fixed engine.",
+          "title": "Can memory reduce worst-case redundancy in finite-state information engines?",
+          "value": "Determine whether retaining finite memory across segments can improve the guaranteed worst-case shortfall at a fixed segment length for one autonomous engine."
+        },
+        "zh": {
+          "statement": "固定一个至少含两个符号的有限字母表 $\\mathcal X$，以及正整数 $p,q$。置 $m=qp$、$A=|\\mathcal X|^p$。对长度为 $m$ 的正整数倍的确定性字串 $x^N\\in\\mathcal X^N$，令 $\\widehat H_p(x^N)$ 为从首个符号开始切分所得的连续、不重叠 $p$ 块的经验分布熵。对固定引擎 $E$，令 $\\langle W_N(x^N)\\rangle_E$ 为对热涨落取期望所得的总提取功。每符号无量纲功短缺为\n$$\n\\Delta_{E,N}(x^N)=\\ln|\\mathcal X|-\\frac{\\widehat H_p(x^N)}p-\\frac{\\langle W_N(x^N)\\rangle_E}{NkT}.\n$$\n对单个分段 $b\\in\\mathcal X^m$，记其 $q$ 个对齐 $p$ 块的经验分布为 $t(b)$。定理 5 给出的无记忆基准为\n$$\nR_{p,q}=\\frac{\\ln S_q(A)}m,\\qquad\nS_q(A)=\\sum_{b\\in\\mathcal X^m}\\exp\\{-qH(t(b))\\}.\n$$\n能否对某个正整数 $s$ 预先选定单个自治引擎 $E\\in\\mathcal E(m,s)$，使它在所有正的对齐长度及所有输入上都比该基准低同一个正裕量 $\\varepsilon$？也就是说，是否存在这样的 $E$ 及 $\\varepsilon>0$，使得\n$$\n\\Delta_{E,N}(x^N)\\le R_{p,q}-\\varepsilon\n\\qquad\\text{对所有 }N\\in m\\mathbb N_{>0}\\text{ 和 }x^N\\in\\mathcal X^N\\text{ 成立}?\n$$\nMerhav 提出跨分段序贯通用编码作为一种设想，目标是使最坏情形总遗憾 $N\\Delta_{E,N}(x^N)$ 至多按 $\\log N$ 的量级增长。在固定的有限时间模型中，Trureturing 的形式化的每符号提取功上界给出严格差距，因此对每台固定引擎，常值带上的总遗憾至少线性增长。",
+          "title": "记忆能否降低有限状态信息引擎的最坏情形冗余？",
+          "value": "判定在分段长度固定时，跨分段保留有限记忆能否改善单个自治引擎所能保证的最坏情形功短缺。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Neri Merhav"
+        ],
+        "locator": "arXiv:2611.33984v1. Section 7.3, paragraph immediately following equation (7.12), printed page 20, and Section 9, first question under “Open problems,” printed page 23.",
+        "path": "README.md",
+        "prior_credit": "Neri Merhav posed the engine question, established the memoryless benchmark in Theorem 5, and proved the whole-input Kraft bound in Lemma D.7. The benchmark uses Y. M. Shtarkov’s coding minimax sum.",
+        "revision": "ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
+        "sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04"
+      },
+      "state": "preparing",
+      "target_digest": "e50c7fd927aa16e3153b88fb74736536a4747eec039e4d2baf44a81788678b8f"
+    }
+  }
 }
