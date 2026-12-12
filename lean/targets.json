@@ -24,6 +24,30 @@
           "value": "判定在分段长度固定时，跨分段保留有限记忆能否改善单个自治引擎所能保证的最坏情形功短缺。"
         }
       },
+      "review": {
+        "boundary_cases": "The smallest allowed alphabet, unit block parameters, one segment, singleton stage memories and zero interaction times are included. The real entropy sum gives zero for unused symbols, and positive aligned lengths keep all counting and per-symbol divisors positive.",
+        "correspondence": {
+          "conclusion": "One fixed engine must keep the shortfall at least one positive margin below the memoryless benchmark for every deterministic word of every positive aligned length. The statement retains the affirmative direction of Merhav's question.",
+          "correspondence": "Theorem 5 frames the memoryless guarantee over every aligned length and input. A strict improvement in that worst-case guarantee is equivalent to the existence of a positive uniform gap. Finite indexing represents words and states by cardinality.",
+          "definitions": "The shortfall and aligned empirical block entropy follow equations 7.1 and 2.1. Theorem 5 and equation 7.7 define the memoryless comparison, and Section 3 and Appendix D define the engine and total work.",
+          "hypotheses": "Fix any finite alphabet with at least two letters and positive block parameters. Choose a finite autonomous cascade with fixed reversible generators, finite interaction times and an input-independent joint initial memory law.",
+          "reviewer": "site-review-_TyfrR2Onz81UXkZXHGK5gMlifq2JulFubt7clqfPbE",
+          "scope": "The comparison concerns normalized work at one segment length for each fixed pair of block parameters. The logarithmic total regret mentioned in Section 9 is an illustrative route. The separate questions about typical inputs and long-run capacity have their own source coordinates.",
+          "source_statement": "Merhav asks after equation 7.12 whether memory can reduce redundancy below the logarithm of the Shtarkov sum divided by segment length, and repeats the question first among the Section 9 open problems."
+        },
+        "dependencies": "The target uses Mathlib's finite sums, real logarithm and matrix exponential. The source comparison uses Theorem 5 and the model in Section 3 and Appendix D. The fixed Trureturing work-rate bound supplies context for the illustrative route.",
+        "domains": "Words are deterministic, finite and aligned on the common segment grid. Positive whole-input segment counts cover the aligned lengths. Energies, rates, times and initial masses are finite real values, with the stated balance and normalization conditions.",
+        "evidence": {
+          "audit_sha256": "de07fab689be8b01f0f9265f689dea35070a4017fd2828004173ddbdecce37fa",
+          "owner_pull_request": 1,
+          "proposal_sha256": "17e85f00d4fe13bd0a70ee5d7b1ac14212c04181c280f902cf32ca833a26676a"
+        },
+        "nonvacuity": "A deterministic constant word exists at every positive aligned length. The engine constraints admit a one-stage zero generator with one memory state and its point mass. The strictly stronger work guarantee remains the open assertion.",
+        "preparer": "site-publication-ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
+        "reviewer": "site-review-_TyfrR2Onz81UXkZXHGK5gMlifq2JulFubt7clqfPbE",
+        "source_sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04",
+        "target_digest": "e50c7fd927aa16e3153b88fb74736536a4747eec039e4d2baf44a81788678b8f"
+      },
       "source": {
         "authors": [
           "Neri Merhav"
@@ -34,7 +58,7 @@
         "revision": "ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
         "sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e50c7fd927aa16e3153b88fb74736536a4747eec039e4d2baf44a81788678b8f"
     }
   }
