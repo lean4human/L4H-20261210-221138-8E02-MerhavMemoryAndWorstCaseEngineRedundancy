@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix a finite alphabet $\\mathcal X$ with at least two symbols and positive integers $p,q$. Put $m=qp$ and $A=|\\mathcal X|^p$. For a deterministic word $x^N\\in\\mathcal X^N$ of positive length divisible by $m$, let $\\widehat H_p(x^N)$ be the entropy of the empirical distribution of its consecutive, nonoverlapping $p$-blocks, starting at the first symbol. For a fixed engine $E$ let $\\langle W_N(x^N)\\rangle_E$ be the mean total extracted work over its thermal randomness. The dimensionless shortfall per symbol is",
+      "id": "aligned-input-domain",
+      "lean_fragment": "    ∀ (alphabetSize p q : ℕ), 2 ≤ alphabetSize → 0 < p → 0 < q →\n      let m := q * p\n      let Letter := Fin alphabetSize\n      let Block := Fin m → Letter\n      let PBlock := Fin p → Letter\n      let readPBlock (b : Block) (i : Fin q) : PBlock := fun j =>\n        b ⟨i.val * p + j.val, by\n          calc\n            i.val * p + j.val < i.val * p + p := Nat.add_lt_add_left j.isLt _\n            _ = (i.val + 1) * p := (Nat.succ_mul i.val p).symm\n            _ ≤ q * p := Nat.mul_le_mul_right p (Nat.succ_le_of_lt i.isLt)⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All logarithms are natural. For a probability distribution $P$, $H(P)=-\\sum_a P(a)\\ln P(a)$ with $0\\ln 0=0$. The temperature and Boltzmann constant satisfy $kT>0$.",
+      "id": "empirical-entropy",
+      "lean_fragment": "      let entropy (J : ℕ) (input : Fin J → Block) : ℝ :=\n        -(∑ a : PBlock,\n          let mass : ℝ := (∑ i : Fin J, ∑ j : Fin q,\n            if readPBlock (input i) j = a then (1 : ℝ) else 0) / ((J : ℝ) * (q : ℝ))\n          mass * Real.log mass)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a single segment $b\\in\\mathcal X^m$, write $t(b)$ for the empirical distribution of its $q$ aligned $p$-blocks. The memoryless benchmark in Theorem 5 is\n$$\nR_{p,q}=\\frac{\\ln S_q(A)}m,\\qquad\nS_q(A)=\\sum_{b\\in\\mathcal X^m}\\exp\\{-qH(t(b))\\}.\n$$",
+      "id": "shtarkov-benchmark",
+      "lean_fragment": "      let shtarkovSum : ℝ :=\n        ∑ b : Block, Real.exp (-(q : ℝ) * entropy 1 (fun _ => b))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the autonomous model, an engine in $\\mathcal E(m,s)$ is a finite cascade of $L\\ge1$ stages, all using the same aligned segments of length $m$. Stage $r$ has a nonempty finite memory $S_r$ and $\\prod_{r=1}^L |S_r|\\le s$. Its Markov state $z\\in\\mathcal X^m\\times S_r$ consists of the current segment and the active memory. The stage has fixed finite energies $E_r(z)$ and a fixed continuous-time generator $Q_r$ with nonnegative off-diagonal rates and zero row sums. Put $e_r(z)=E_r(z)/(kT)$. Detailed balance and the interaction kernel are",
+      "id": "cascade-and-memory",
+      "lean_fragment": "      ∃ (s L : ℕ) (memorySize : Fin L → ℕ),\n        0 < s ∧ 0 < L ∧ (∀ r, 0 < memorySize r) ∧\n        (∏ r : Fin L, memorySize r) ≤ s ∧\n        let Memory := (r : Fin L) → Fin (memorySize r)\n        let LocalState (r : Fin L) := Block × Fin (memorySize r)\n        let State := Block × Memory\n        ∃ (energy : (r : Fin L) → LocalState r → ℝ)\n          (rates : (r : Fin L) → Matrix (LocalState r) (LocalState r) ℝ)\n          (time : Fin L → ℝ) (initial : Memory → ℝ),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the autonomous model, an engine in $\\mathcal E(m,s)$ is a finite cascade of $L\\ge1$ stages, all using the same aligned segments of length $m$. Stage $r$ has a nonempty finite memory $S_r$ and $\\prod_{r=1}^L |S_r|\\le s$. Its Markov state $z\\in\\mathcal X^m\\times S_r$ consists of the current segment and the active memory. The stage has fixed finite energies $E_r(z)$ and a fixed continuous-time generator $Q_r$ with nonnegative off-diagonal rates and zero row sums. Put $e_r(z)=E_r(z)/(kT)$. Detailed balance and the interaction kernel are\n$$\ne^{-e_r(z)}Q_r(z,z')=e^{-e_r(z')}Q_r(z',z),\n\\qquad P_r=\\exp(\\tau_r Q_r),\n$$\nwith a fixed finite interaction time $\\tau_r\\ge0$. Stage $r$ passes its outgoing segment to the next stage and retains its own updated memory for the next segment. Other memories stay fixed during the interaction. The total work sums the energy changes $E_r(z')-E_r(z)$ for all interactions. Segment replacement contributes zero work. The joint initial memory law, the number of stages, the memory budget, the energies, the rates and the interaction times are fixed before both the input and its length.",
+      "id": "detailed-balance-and-initialization",
+      "lean_fragment": "          (∀ (r : Fin L) (z z' : LocalState r), z ≠ z' → 0 ≤ rates r z z') ∧\n          (∀ (r : Fin L) (z : LocalState r), (∑ z' : LocalState r, rates r z z') = 0) ∧\n          (∀ (r : Fin L) (z z' : LocalState r), rates r z z' * Real.exp (-energy r z) =\n            rates r z' z * Real.exp (-energy r z')) ∧\n          (∀ r, 0 ≤ time r) ∧ (∀ u, 0 ≤ initial u) ∧ (∑ u : Memory, initial u) = 1 ∧\n          let localKernel (r : Fin L) : Matrix (LocalState r) (LocalState r) ℝ :=\n            NormedSpace.exp (time r • rates r)\n          let activeState (r : Fin L) (z : State) : LocalState r := (z.1, z.2 r)\n          let kernel (r : Fin L) (z z' : State) : ℝ :=\n            if ∀ t : Fin L, t ≠ r → z.2 t = z'.2 t then\n              localKernel r (activeState r z) (activeState r z')\n            else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with a fixed finite interaction time $\\tau_r\\ge0$. Stage $r$ passes its outgoing segment to the next stage and retains its own updated memory for the next segment. Other memories stay fixed during the interaction. The total work sums the energy changes $E_r(z')-E_r(z)$ for all interactions. Segment replacement contributes zero work. The joint initial memory law, the number of stages, the memory budget, the energies, the rates and the interaction times are fixed before both the input and its length.",
+      "id": "mean-extracted-work",
+      "lean_fragment": "          let stageStep (acc : (State → ℝ) × ℝ) (r : Fin L) : (State → ℝ) × ℝ :=\n            (fun z' => ∑ z : State, acc.1 z * kernel r z z',\n             acc.2 + ∑ z : State, ∑ z' : State, acc.1 z * kernel r z z' *\n               (energy r (activeState r z') - energy r (activeState r z)))\n          let segmentStep (acc : (Memory → ℝ) × ℝ) (b : Block) : (Memory → ℝ) × ℝ :=\n            let loaded : State → ℝ := fun z => if z.1 = b then acc.1 z.2 else 0\n            let result := (List.ofFn (fun r : Fin L => r)).foldl stageStep (loaded, acc.2)\n            (fun u => ∑ b' : Block, result.1 (b', u), result.2)\n          let meanWork (J : ℕ) (input : Fin J → Block) : ℝ :=\n            ((List.ofFn input).foldl segmentStep (initial, (0 : ℝ))).2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix a finite alphabet $\\mathcal X$ with at least two symbols and positive integers $p,q$. Put $m=qp$ and $A=|\\mathcal X|^p$. For a deterministic word $x^N\\in\\mathcal X^N$ of positive length divisible by $m$, let $\\widehat H_p(x^N)$ be the entropy of the empirical distribution of its consecutive, nonoverlapping $p$-blocks, starting at the first symbol. For a fixed engine $E$ let $\\langle W_N(x^N)\\rangle_E$ be the mean total extracted work over its thermal randomness. The dimensionless shortfall per symbol is\n$$\n\\Delta_{E,N}(x^N)=\\ln|\\mathcal X|-\\frac{\\widehat H_p(x^N)}p-\\frac{\\langle W_N(x^N)\\rangle_E}{NkT}.\n$$",
+      "id": "shortfall-per-symbol",
+      "lean_fragment": "              Real.log (alphabetSize : ℝ) - entropy J input / (p : ℝ) -\n                meanWork J input / ((m : ℝ) * (J : ℝ)) ≤",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Can a single autonomous engine $E\\in\\mathcal E(m,s)$ for some positive integer $s$, chosen in advance, beat this benchmark by a positive margin $\\varepsilon$ uniformly over all positive aligned lengths and all inputs? In symbols, is there such an $E$ and $\\varepsilon>0$ with\n$$\n\\Delta_{E,N}(x^N)\\le R_{p,q}-\\varepsilon\n\\qquad\\text{for every }N\\in m\\mathbb N_{>0}\\text{ and }x^N\\in\\mathcal X^N?\n$$",
+      "id": "uniform-strict-improvement",
+      "lean_fragment": "          ∃ margin : ℝ, 0 < margin ∧\n            ∀ (J : ℕ), 0 < J → ∀ input : Fin J → Block,\n              Real.log (alphabetSize : ℝ) - entropy J input / (p : ℝ) -\n                meanWork J input / ((m : ℝ) * (J : ℝ)) ≤\n              Real.log shtarkovSum / (m : ℝ) - margin",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the existence of one autonomous engine and one positive margin that work for every deterministic input of every positive aligned length. It uses the empirical entropy of aligned blocks across the full input and subtracts the mean work per symbol in thermal units.",
+      "credit": "Neri Merhav posed the open question, established the memoryless benchmark, and proved the whole-input Kraft bound with memory. The benchmark uses Y. M. Shtarkov's coding minimax sum. Trureturing contributors established a strict fixed-engine work-rate bound that addresses the suggested logarithmic-regret route on constant tapes.",
+      "motivation": "Theorem 5 identifies the best worst-case shortfall per symbol for a memoryless engine chosen in advance. Merhav asks whether retaining finite memory between segments improves that guarantee at a fixed segment length.",
+      "statement": "Fix a finite alphabet $\\mathcal X$ with at least two symbols and positive integers $p,q$. Put $m=qp$ and $A=|\\mathcal X|^p$. For a deterministic word $x^N\\in\\mathcal X^N$ of positive length divisible by $m$, let $\\widehat H_p(x^N)$ be the entropy of the empirical distribution of its consecutive, nonoverlapping $p$-blocks, starting at the first symbol. For a fixed engine $E$ let $\\langle W_N(x^N)\\rangle_E$ be the mean total extracted work over its thermal randomness. The dimensionless shortfall per symbol is\n$$\n\\Delta_{E,N}(x^N)=\\ln|\\mathcal X|-\\frac{\\widehat H_p(x^N)}p-\\frac{\\langle W_N(x^N)\\rangle_E}{NkT}.\n$$\nFor a single segment $b\\in\\mathcal X^m$, write $t(b)$ for the empirical distribution of its $q$ aligned $p$-blocks. The memoryless benchmark in Theorem 5 is\n$$\nR_{p,q}=\\frac{\\ln S_q(A)}m,\\qquad\nS_q(A)=\\sum_{b\\in\\mathcal X^m}\\exp\\{-qH(t(b))\\}.\n$$\nCan a single autonomous engine $E\\in\\mathcal E(m,s)$ for some positive integer $s$, chosen in advance, beat this benchmark by a positive margin $\\varepsilon$ uniformly over all positive aligned lengths and all inputs? In symbols, is there such an $E$ and $\\varepsilon>0$ with\n$$\n\\Delta_{E,N}(x^N)\\le R_{p,q}-\\varepsilon\n\\qquad\\text{for every }N\\in m\\mathbb N_{>0}\\text{ and }x^N\\in\\mathcal X^N?\n$$\nMerhav suggests a sequential universal code across segments as a possible route, aiming for worst-case total regret $N\\Delta_{E,N}(x^N)$ at most logarithmic in $N$. In the fixed finite-time model, the strict work-rate bound in the Trureturing formalization forces at least linear growth of this regret on constant tapes for each fixed engine.",
+      "title": "Can memory reduce worst-case redundancy in finite-state information engines?"
+    },
+    "zh": {
+      "contribution": "目标形式化单个自治引擎以同一正裕量改善最坏情形的命题，要求覆盖每个正的对齐长度及该长度的全部确定性输入。功短缺使用整个前缀的对齐块经验熵，并扣除以热能为单位的每符号平均提取功。",
+      "credit": "Neri Merhav 提出该开放问题，建立无记忆基准，并证明有记忆时整段输入的 Kraft 型界。该基准使用 Y. M. Shtarkov 的编码极小极大和。Trureturing 贡献者给出了固定引擎的严格每符号功上界，用于判断常值带上的对数总遗憾路线。",
+      "motivation": "定理 5 刻画了预先选定的无记忆引擎所能保证的最坏情形每符号功短缺。Merhav 询问，在分段长度固定时，跨分段保留有限记忆能否改善这一保证。",
+      "statement": "固定一个至少含两个符号的有限字母表 $\\mathcal X$，以及正整数 $p,q$。置 $m=qp$、$A=|\\mathcal X|^p$。对长度为 $m$ 的正整数倍的确定性字串 $x^N\\in\\mathcal X^N$，令 $\\widehat H_p(x^N)$ 为从首个符号开始切分所得的连续、不重叠 $p$ 块的经验分布熵。对固定引擎 $E$，令 $\\langle W_N(x^N)\\rangle_E$ 为对热涨落取期望所得的总提取功。每符号无量纲功短缺为\n$$\n\\Delta_{E,N}(x^N)=\\ln|\\mathcal X|-\\frac{\\widehat H_p(x^N)}p-\\frac{\\langle W_N(x^N)\\rangle_E}{NkT}.\n$$\n对单个分段 $b\\in\\mathcal X^m$，记其 $q$ 个对齐 $p$ 块的经验分布为 $t(b)$。定理 5 给出的无记忆基准为\n$$\nR_{p,q}=\\frac{\\ln S_q(A)}m,\\qquad\nS_q(A)=\\sum_{b\\in\\mathcal X^m}\\exp\\{-qH(t(b))\\}.\n$$\n能否对某个正整数 $s$ 预先选定单个自治引擎 $E\\in\\mathcal E(m,s)$，使它在所有正的对齐长度及所有输入上都比该基准低同一个正裕量 $\\varepsilon$？也就是说，是否存在这样的 $E$ 及 $\\varepsilon>0$，使得\n$$\n\\Delta_{E,N}(x^N)\\le R_{p,q}-\\varepsilon\n\\qquad\\text{对所有 }N\\in m\\mathbb N_{>0}\\text{ 和 }x^N\\in\\mathcal X^N\\text{ 成立}?\n$$\nMerhav 提出跨分段序贯通用编码作为一种设想，目标是使最坏情形总遗憾 $N\\Delta_{E,N}(x^N)$ 至多按 $\\log N$ 的量级增长。在固定的有限时间模型中，Trureturing 的形式化的每符号提取功上界给出严格差距，因此对每台固定引擎，常值带上的总遗憾至少线性增长。",
+      "title": "记忆能否降低有限状态信息引擎的最坏情形冗余？"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-221138-8E02-MerhavMemoryAndWorstCaseEngineRedundancy",
+  "review_scope": {
+    "boundary_cases": "The smallest allowed alphabet, unit block parameters, one segment, singleton stage memories and zero interaction times are included. The real entropy sum gives zero for unused symbols, and positive aligned lengths keep all counting and per-symbol divisors positive.",
+    "correspondence": {
+      "conclusion": "One fixed engine must keep the shortfall at least one positive margin below the memoryless benchmark for every deterministic word of every positive aligned length. The statement retains the affirmative direction of Merhav's question.",
+      "correspondence": "Theorem 5 frames the memoryless guarantee over every aligned length and input. A strict improvement in that worst-case guarantee is equivalent to the existence of a positive uniform gap. Finite indexing represents words and states by cardinality.",
+      "definitions": "The shortfall and aligned empirical block entropy follow equations 7.1 and 2.1. Theorem 5 and equation 7.7 define the memoryless comparison, and Section 3 and Appendix D define the engine and total work.",
+      "hypotheses": "Fix any finite alphabet with at least two letters and positive block parameters. Choose a finite autonomous cascade with fixed reversible generators, finite interaction times and an input-independent joint initial memory law.",
+      "reviewer": "site-review-_TyfrR2Onz81UXkZXHGK5gMlifq2JulFubt7clqfPbE",
+      "scope": "The comparison concerns normalized work at one segment length for each fixed pair of block parameters. The logarithmic total regret mentioned in Section 9 is an illustrative route. The separate questions about typical inputs and long-run capacity have their own source coordinates.",
+      "source_statement": "Merhav asks after equation 7.12 whether memory can reduce redundancy below the logarithm of the Shtarkov sum divided by segment length, and repeats the question first among the Section 9 open problems."
+    },
+    "dependencies": "The target uses Mathlib's finite sums, real logarithm and matrix exponential. The source comparison uses Theorem 5 and the model in Section 3 and Appendix D. The fixed Trureturing work-rate bound supplies context for the illustrative route.",
+    "domains": "Words are deterministic, finite and aligned on the common segment grid. Positive whole-input segment counts cover the aligned lengths. Energies, rates, times and initial masses are finite real values, with the stated balance and normalization conditions.",
+    "nonvacuity": "A deterministic constant word exists at every positive aligned length. The engine constraints admit a one-stage zero generator with one memory state and its point mass. The strictly stronger work guarantee remains the open assertion.",
+    "preparer": "site-publication-ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
+    "reviewer": "site-review-_TyfrR2Onz81UXkZXHGK5gMlifq2JulFubt7clqfPbE",
+    "source_sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04",
+    "target_digest": "e50c7fd927aa16e3153b88fb74736536a4747eec039e4d2baf44a81788678b8f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Neri Merhav"
+    ],
+    "locator": "arXiv:2611.33984v1. Section 7.3, paragraph immediately following equation (7.12), printed page 20, and Section 9, first question under “Open problems,” printed page 23.",
+    "path": "README.md",
+    "prior_credit": "Neri Merhav posed the engine question, established the memoryless benchmark in Theorem 5, and proved the whole-input Kraft bound in Lemma D.7. The benchmark uses Y. M. Shtarkov’s coding minimax sum.",
+    "revision": "ad617bd723b96b196bc658a3a9dfc73a0eeb8b84",
+    "sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04"
+  },
+  "source_digest": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04",
+  "sources": {
+    "README.md": {
+      "sha256": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Normed.Algebra.MatrixExponential\nimport Mathlib.Analysis.SpecialFunctions.Log.Basic\nimport Mathlib.Data.Fintype.Pi\n\nopen scoped BigOperators Matrix.Norms.Operator\n\ndef wishpool_target_prop : Prop := by\n  classical\n  exact\n    ∀ (alphabetSize p q : ℕ), 2 ≤ alphabetSize → 0 < p → 0 < q →\n      let m := q * p\n      let Letter := Fin alphabetSize\n      let Block := Fin m → Letter\n      let PBlock := Fin p → Letter\n      let readPBlock (b : Block) (i : Fin q) : PBlock := fun j =>\n        b ⟨i.val * p + j.val, by\n          calc\n            i.val * p + j.val < i.val * p + p := Nat.add_lt_add_left j.isLt _\n            _ = (i.val + 1) * p := (Nat.succ_mul i.val p).symm\n            _ ≤ q * p := Nat.mul_le_mul_right p (Nat.succ_le_of_lt i.isLt)⟩\n      let entropy (J : ℕ) (input : Fin J → Block) : ℝ :=\n        -(∑ a : PBlock,\n          let mass : ℝ := (∑ i : Fin J, ∑ j : Fin q,\n            if readPBlock (input i) j = a then (1 : ℝ) else 0) / ((J : ℝ) * (q : ℝ))\n          mass * Real.log mass)\n      let shtarkovSum : ℝ :=\n        ∑ b : Block, Real.exp (-(q : ℝ) * entropy 1 (fun _ => b))\n      ∃ (s L : ℕ) (memorySize : Fin L → ℕ),\n        0 < s ∧ 0 < L ∧ (∀ r, 0 < memorySize r) ∧\n        (∏ r : Fin L, memorySize r) ≤ s ∧\n        let Memory := (r : Fin L) → Fin (memorySize r)\n        let LocalState (r : Fin L) := Block × Fin (memorySize r)\n        let State := Block × Memory\n        ∃ (energy : (r : Fin L) → LocalState r → ℝ)\n          (rates : (r : Fin L) → Matrix (LocalState r) (LocalState r) ℝ)\n          (time : Fin L → ℝ) (initial : Memory → ℝ),\n          (∀ (r : Fin L) (z z' : LocalState r), z ≠ z' → 0 ≤ rates r z z') ∧\n          (∀ (r : Fin L) (z : LocalState r), (∑ z' : LocalState r, rates r z z') = 0) ∧\n          (∀ (r : Fin L) (z z' : LocalState r), rates r z z' * Real.exp (-energy r z) =\n            rates r z' z * Real.exp (-energy r z')) ∧\n          (∀ r, 0 ≤ time r) ∧ (∀ u, 0 ≤ initial u) ∧ (∑ u : Memory, initial u) = 1 ∧\n          let localKernel (r : Fin L) : Matrix (LocalState r) (LocalState r) ℝ :=\n            NormedSpace.exp (time r • rates r)\n          let activeState (r : Fin L) (z : State) : LocalState r := (z.1, z.2 r)\n          let kernel (r : Fin L) (z z' : State) : ℝ :=\n            if ∀ t : Fin L, t ≠ r → z.2 t = z'.2 t then\n              localKernel r (activeState r z) (activeState r z')\n            else 0\n          let stageStep (acc : (State → ℝ) × ℝ) (r : Fin L) : (State → ℝ) × ℝ :=\n            (fun z' => ∑ z : State, acc.1 z * kernel r z z',\n             acc.2 + ∑ z : State, ∑ z' : State, acc.1 z * kernel r z z' *\n               (energy r (activeState r z') - energy r (activeState r z)))\n          let segmentStep (acc : (Memory → ℝ) × ℝ) (b : Block) : (Memory → ℝ) × ℝ :=\n            let loaded : State → ℝ := fun z => if z.1 = b then acc.1 z.2 else 0\n            let result := (List.ofFn (fun r : Fin L => r)).foldl stageStep (loaded, acc.2)\n            (fun u => ∑ b' : Block, result.1 (b', u), result.2)\n          let meanWork (J : ℕ) (input : Fin J → Block) : ℝ :=\n            ((List.ofFn input).foldl segmentStep (initial, (0 : ℝ))).2\n          ∃ margin : ℝ, 0 < margin ∧\n            ∀ (J : ℕ), 0 < J → ∀ input : Fin J → Block,\n              Real.log (alphabetSize : ℝ) - entropy J input / (p : ℝ) -\n                meanWork J input / ((m : ℝ) * (J : ℝ)) ≤\n              Real.log shtarkovSum / (m : ℝ) - margin\n",
+    "state": "preparing",
+    "target_digest": "e50c7fd927aa16e3153b88fb74736536a4747eec039e4d2baf44a81788678b8f"
+  },
+  "target_id": "proposition"
+}

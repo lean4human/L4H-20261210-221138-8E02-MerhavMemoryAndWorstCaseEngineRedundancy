@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Alphabet size two, p equal to one, q equal to one, and a word of exactly one segment all remain in the domain.",
+      "clause": "aligned-input-domain",
+      "conclusion": "The segmented representation preserves every deterministic word of positive aligned length, including the order of symbols within each block.",
+      "definitions": "Fin alphabetSize labels the alphabet. A segment is a function on Fin m, and readPBlock selects the p consecutive positions starting at the product of the block index and p.",
+      "dependencies": "The index bound in readPBlock comes from membership in the two finite ranges. Relabeling a finite alphabet preserves the empirical counts and all work definitions.",
+      "hypotheses": "The alphabet has at least two letters and both positive integers are fixed. The segment length is their product, which aligns p-block boundaries with segment boundaries.",
+      "nonvacuity": "Every allowed alphabet has a letter that fills a constant segment, which gives an input at every positive aligned length.",
+      "quantifiers": "The outer universal binders fix an arbitrary finite alphabet cardinality and two positive block parameters before an engine may be selected.",
+      "scope_and_credit": "Section 2, equation 2.1 gives aligned empirical blocks. Section 7.1 gives the comparison at a segment length that is the product of the two positive block parameters.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Unseen p-words have zero mass and contribute zero. A constant input has a point mass and zero empirical block entropy.",
+      "clause": "empirical-entropy",
+      "conclusion": "The definition gives the empirical entropy of the complete prefix in nats. The final inequality divides that block entropy by the p-block length.",
+      "definitions": "The mass of a p-word is its total count divided by the product of the segment count and the number of p-blocks per segment. The entropy sums the negatives of mass times natural log mass.",
+      "dependencies": "The counting function uses readPBlock and finite sums. Lean's real logarithm at zero and the factor of zero give the stated entropy convention.",
+      "hypotheses": "Positivity of the segment count and of the number of p-blocks per segment makes the counting denominator positive wherever the comparison uses it.",
+      "nonvacuity": "Exactly one p-word occurs at each aligned position, so the masses sum to one for every positive-length input.",
+      "quantifiers": "For a fixed positive segment count and input, the outer sum ranges over all p-words and the two inner sums cover all aligned positions.",
+      "scope_and_credit": "The entropy convention and the whole-prefix empirical distribution come from Section 2 and equation 2.1. Equation 7.1 uses this entropy per symbol.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When q is one, each single segment has zero empirical block entropy. The sum then counts the p-words and the benchmark is the logarithm of the alphabet size.",
+      "clause": "shtarkov-benchmark",
+      "conclusion": "The sum and its scaling agree with the threshold in Theorem 5, whose finite-stage and finite-time losses can be made arbitrarily small.",
+      "definitions": "Each summand is the exponential of minus q times the aligned empirical entropy of that single segment. The benchmark takes the natural logarithm of the resulting sum per symbol.",
+      "dependencies": "The summand reuses entropy with segment count one. The final comparison uses the real logarithm and the positive segment length as denominator.",
+      "hypotheses": "The segment is identified with its q aligned p-blocks over the p-word alphabet, whose size is the original alphabet size raised to the power p.",
+      "nonvacuity": "The segment alphabet is inhabited and every exponential term is positive, so the sum is positive and its logarithm has the intended meaning.",
+      "quantifiers": "The Shtarkov sum ranges over every possible length-m segment. The stage count and engine parameters play no part in that sum.",
+      "scope_and_credit": "Equation 7.7 applies Y. M. Shtarkov's classical coding bound. Merhav's Theorem 5 identifies the corresponding memoryless threshold for work.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Singleton memories are permitted. Taking every memory to be a singleton realizes the memoryless subclass, and one stage is allowed.",
+      "clause": "cascade-and-memory",
+      "conclusion": "The witnessed engine lies in the finite autonomous class with the prescribed segment length. Its joint initial law and parameters are chosen before the input and its length.",
+      "definitions": "The product of the finite stage memories is the joint memory. A local state pairs a segment with just the memory of the active stage.",
+      "dependencies": "The dependent finite product and the local state type implement Definition 1 by cardinality relabeling. Subsequent conjuncts constrain the proposed parameters.",
+      "hypotheses": "Every stage memory is nonempty, their cardinality product is at most the budget, and all stages use the same segment grid.",
+      "nonvacuity": "One stage with one memory state, zero energies, zero rates and the point-mass initial law is an admissible engine configuration.",
+      "quantifiers": "For each allowed alphabet and pair of block parameters, the witness chooses one positive budget, one nonempty finite cascade, its memory sizes and its fixed parameters.",
+      "scope_and_credit": "Section 3 defines local and cascade states, and Definition 1 bounds only the product of memory sizes while allowing any finite number of stages.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero interaction time yields an identity transition. Zero transition rates satisfy the stated generator and balance constraints. A point-mass initial law is allowed.",
+      "clause": "detailed-balance-and-initialization",
+      "conclusion": "The lifted kernel applies the local transition while preserving all inactive memories. The initially fixed law may correlate different stages.",
+      "definitions": "The stored energy is energy divided by the positive thermal energy scale. The local transition kernel is the matrix exponential of the generator scaled by its interaction time.",
+      "dependencies": "The real matrix exponential uses the row-generator convention. The kernel multiplies masses by a transition indexed from the old state to the new state.",
+      "hypotheses": "Off-diagonal rates are nonnegative, rows sum to zero, and Gibbs-weighted opposite rates agree. Times are finite nonnegative reals, and initial masses are nonnegative with sum one.",
+      "nonvacuity": "A zero generator with finite energies satisfies both row sums and balance, and the nonempty product memory admits normalized probability masses.",
+      "quantifiers": "The rate, row-sum and balance constraints range over each stage and its local states. The initial law ranges over all joint memory configurations.",
+      "scope_and_credit": "Section 3 and equation 3.1 give Gibbs detailed balance. Lemma D.7 and equation D.1 give the input-independent initialization and the kernel that fixes inactive coordinates.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the first segment, the fold starts with the fixed initial law and zero work. Loading and discarding a segment adds no work.",
+      "clause": "mean-extracted-work",
+      "conclusion": "MeanWork accumulates total extracted work in units of thermal energy. Each Markov interaction contributes the final energy minus the initial energy.",
+      "definitions": "StageStep updates the state law and adds the expected normalized energy increase. SegmentStep loads an input segment and then marginalizes over the outgoing segment.",
+      "dependencies": "The work accumulator uses the same lifted kernel as the law update. Memory marginalization carries each updated memory to the next segment.",
+      "hypotheses": "A new input segment enters deterministically with the current joint memory law. Within a segment the next stage receives the preceding stage's output.",
+      "nonvacuity": "The initial probability law and the finite transition sums give an expectation even when a particular outgoing state has zero probability.",
+      "quantifiers": "The fold traverses all segments in input order and all stages in cascade order within each segment. The sums range over pre-transition and post-transition states.",
+      "scope_and_credit": "Section 3 specifies the sign of extracted work and the zero-work replacement convention. Lemma D.7 verifies the same segment-by-segment cycle order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A constant input makes the entropy term zero. Exactly one segment gives a work denominator equal to the segment length in normalized units.",
+      "clause": "shortfall-per-symbol",
+      "conclusion": "The three terms of the displayed shortfall have the same order and signs in equation 7.1, the frozen manuscript and the left side of the Lean inequality.",
+      "definitions": "The work target is the logarithm of alphabet size less empirical block entropy per symbol. The shortfall subtracts mean extracted work per symbol in thermal units.",
+      "dependencies": "The segment count times the segment length gives the total symbol count. MeanWork already divides each physical energy increment by the thermal scale through the normalized energies.",
+      "hypotheses": "Positive block length and a positive number of segments make the per-symbol divisions well-defined. The physical thermal energy scale is positive.",
+      "nonvacuity": "The alphabet admits a word at every positive aligned length, and the fixed engine's thermal expectation is defined by finite state and cycle sums.",
+      "quantifiers": "The shortfall is evaluated for the chosen engine at each positive aligned length and each deterministic input of that length.",
+      "scope_and_credit": "Merhav's equation 7.1 defines this finite-prefix work shortfall. The comparison tests the whole input and uses mean work with respect to the engine's thermal transitions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The required inequality includes a single segment and arbitrarily long aligned words. Its non-strict comparison still implies a strict improvement because the margin is positive.",
+      "clause": "uniform-strict-improvement",
+      "conclusion": "The affirmative claim bounds every shortfall from above by the memoryless threshold minus the same positive margin. This expresses a strict improvement of the guaranteed worst case.",
+      "definitions": "The shortfall is the log alphabet size less the whole-prefix empirical entropy per symbol and less the expected extracted work in thermal units per symbol.",
+      "dependencies": "The inequality uses the shared entropy, work and Shtarkov definitions. Normalizing the stored energies already accounts for the thermal scale in the work term.",
+      "hypotheses": "A positive segment count means the input length is a positive multiple of the common segment length. The same fixed initial law is used at every length and input.",
+      "nonvacuity": "Each positive segment count has deterministic inputs, and both divisors in the final comparison are positive on that domain.",
+      "quantifiers": "After fixing the alphabet and the two block parameters, the claim seeks one engine and one positive margin before quantifying over every positive segment count and input.",
+      "scope_and_credit": "Merhav asks this question after equation 7.12 and again at the start of the Section 9 open problems. The uniform comparison follows the guarantee used in Theorem 5.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "17e85f00d4fe13bd0a70ee5d7b1ac14212c04181c280f902cf32ca833a26676a",
+  "repository": "lean4human/L4H-20261210-221138-8E02-MerhavMemoryAndWorstCaseEngineRedundancy",
+  "reviewer_operation": "site-review-_TyfrR2Onz81UXkZXHGK5gMlifq2JulFubt7clqfPbE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen original statement and definitions cover every part of the uniform comparison in Section 7.3 and its restatement in Section 9. The clauses track the input domain, aligned empirical entropy, Shtarkov threshold, fixed autonomous cascade, reversible dynamics, initialization, work convention and final quantifier order. The finite-time model follows the interaction in Section 3 and the finite-time guarantee in Theorem 5. The whole-input Kraft bound and the proposed logarithmic-regret route explain the question's context. The nearby capacity and typical-input questions have distinct comparisons.",
+  "source_digest": "3f63e186fbdb9e1400a84a61f1e080ef88c44d94c51229d915ed1f51d92a5c04",
+  "target_id": "proposition"
+}
